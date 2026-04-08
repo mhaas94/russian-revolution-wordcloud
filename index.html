@@ -139,86 +139,130 @@
 const STOP=new Set(["the","a","an","and","or","but","in","on","at","to","of","for","with","by","from","was","is","are","were","had","has","that","this","it","its","as","so","be","been","they","their","them","he","she","his","her","we","our","you","your","not","no","all","also","into","over","after","during","under","which","who","when","where","more","than","such","about","would","could","should","have","some","each","other"]);
 const CAT_COLORS={problem:"#8B1A1A",action:"#1A3A6B",reaction:"#1A4A2A",neutral:"#5A5248"};
 let currentMode="structured";
+
 function switchTab(mode){
   currentMode=mode;
-  document.querySelectorAll(".tab-btn").forEach((btn,i)=>btn.classList.toggle("active",(i===0&&mode==="structured")||(i===1&&mode==="free")));
+  document.querySelectorAll(".tab-btn").forEach(function(btn,i){
+    btn.classList.toggle("active",(i===0&&mode==="structured")||(i===1&&mode==="free"));
+  });
   document.getElementById("structured-panel").style.display=mode==="structured"?"block":"none";
   document.getElementById("free-panel").style.display=mode==="free"?"block":"none";
 }
-function tokenize(str){
-  return str.toLowerCase().replace(/[^a-z0-9\s\-']/g," ").split(/[\s,
 
-	]+/).map(w=>w.replace(/^'+|'+$/g,"").trim()).filter(w=>w.length>1&&!STOP.has(w));
+function tokenize(str){
+  return str.toLowerCase()
+    .replace(/[^a-z0-9\s\-]/g," ")
+    .split(/[\s,]+/)
+    .map(function(w){return w.trim();})
+    .filter(function(w){return w.length>1&&!STOP.has(w);});
 }
+
 function getTerms(){
-  const freq={},catMap={};
+  var freq={},catMap={};
   if(currentMode==="free"){
-    tokenize(document.getElementById("ta-free").value).forEach(w=>{freq[w]=(freq[w]||0)+1;});
+    tokenize(document.getElementById("ta-free").value).forEach(function(w){freq[w]=(freq[w]||0)+1;});
   } else {
-    ["problem","action","reaction"].forEach(cat=>{
-      tokenize(document.getElementById("ta-"+cat).value).forEach(w=>{freq[w]=(freq[w]||0)+1;if(!catMap[w])catMap[w]=cat;});
+    ["problem","action","reaction"].forEach(function(cat){
+      tokenize(document.getElementById("ta-"+cat).value).forEach(function(w){
+        freq[w]=(freq[w]||0)+1;
+        if(!catMap[w])catMap[w]=cat;
+      });
     });
   }
-  return{freq,catMap};
+  return{freq:freq,catMap:catMap};
 }
+
 function validate(){
   if(currentMode==="free") return tokenize(document.getElementById("ta-free").value).length>=5?null:"Please enter at least 5 terms.";
-  for(const cat of ["problem","action","reaction"]){
+  for(var i=0;i<["problem","action","reaction"].length;i++){
+    var cat=["problem","action","reaction"][i];
     if(tokenize(document.getElementById("ta-"+cat).value).length<5)
       return "Please enter at least 5 terms in the "+cat.charAt(0).toUpperCase()+cat.slice(1)+"s section.";
   }
   return null;
 }
+
 function generate(){
-  const err=validate();
+  var err=validate();
   document.getElementById("err-msg").textContent=err||"";
   if(err)return;
-  const{freq,catMap}=getTerms();
-  const entries=Object.entries(freq).sort((a,b)=>b[1]-a[1]);
+  var result=getTerms();
+  var freq=result.freq,catMap=result.catMap;
+  var entries=Object.entries(freq).sort(function(a,b){return b[1]-a[1];});
   if(!entries.length)return;
-  const canvas=document.getElementById("wc");
-  const wrap=document.getElementById("cloud-wrap");
-  const W=wrap.clientWidth||580;
+  var canvas=document.getElementById("wc");
+  var wrap=document.getElementById("cloud-wrap");
+  var W=wrap.clientWidth||580;
   canvas.width=W;canvas.height=360;
-  const ctx=canvas.getContext("2d");
+  var ctx=canvas.getContext("2d");
   ctx.clearRect(0,0,W,360);
-  const maxF=entries[0][1],minFont=12,maxFont=68;
-  const words=entries.map(([word,count])=>({word,count,cat:catMap[word]||"neutral",size:Math.round(minFont+Math.pow(count/maxF,0.55)*(maxFont-minFont))}));
-  const placed=[],CX=W/2,CY=180;
-  function overlaps(x,y,w,h){for(const p of placed)if(x<p.x+p.w+7&&x+w+7>p.x&&y<p.y+p.h+5&&y+h+5>p.y)return true;return false;}
-  function placeWord(word,size,cat){
-    ctx.font=size+"px 'Georgia',serif";
-    const tw=ctx.measureText(word).width,th=size*0.78;
-    for(let r=0;r<500;r++){
-      const angle=r*0.41,radius=r*1.42;
-      const x=CX+radius*Math.cos(angle)-tw/2,y=CY+radius*Math.sin(angle)*0.58+th/2;
-      if(x<4||x+tw>W-4||y-th<4||y>356)continue;
-      if(!overlaps(x,y-th,tw,th)){placed.push({x,y:y-th,w:tw,h:th});ctx.fillStyle=CAT_COLORS[cat]||CAT_COLORS.neutral;ctx.fillText(word,x,y);return true;}
-    }return false;
+  var maxF=entries[0][1],minFont=12,maxFont=68;
+  var words=entries.map(function(e){
+    var word=e[0],count=e[1];
+    return{word:word,count:count,cat:catMap[word]||"neutral",size:Math.round(minFont+Math.pow(count/maxF,0.55)*(maxFont-minFont))};
+  });
+  var placed=[],CX=W/2,CY=180;
+  function overlaps(x,y,w,h){
+    for(var i=0;i<placed.length;i++){
+      var p=placed[i];
+      if(x<p.x+p.w+7&&x+w+7>p.x&&y<p.y+p.h+5&&y+h+5>p.y)return true;
+    }
+    return false;
   }
-  words.forEach(({word,size,cat})=>placeWord(word,size,cat));
-  const legend=document.getElementById("legend");
+  function placeWord(word,size,cat){
+    ctx.font=size+"px Georgia,serif";
+    var tw=ctx.measureText(word).width,th=size*0.78;
+    for(var r=0;r<500;r++){
+      var angle=r*0.41,radius=r*1.42;
+      var x=CX+radius*Math.cos(angle)-tw/2,y=CY+radius*Math.sin(angle)*0.58+th/2;
+      if(x<4||x+tw>W-4||y-th<4||y>356)continue;
+      if(!overlaps(x,y-th,tw,th)){
+        placed.push({x:x,y:y-th,w:tw,h:th});
+        ctx.fillStyle=CAT_COLORS[cat]||CAT_COLORS.neutral;
+        ctx.fillText(word,x,y);
+        return true;
+      }
+    }
+    return false;
+  }
+  words.forEach(function(w){placeWord(w.word,w.size,w.cat);});
+  var legend=document.getElementById("legend");
   if(currentMode==="structured"){
     legend.style.display="flex";
-    legend.innerHTML=[{cat:"problem",label:"Problem",color:CAT_COLORS.problem},{cat:"action",label:"Action",color:CAT_COLORS.action},{cat:"reaction",label:"Reaction",color:CAT_COLORS.reaction}].map(c=>'<div class="leg-item"><div class="leg-dot" style="background:'+c.color+'"></div>'+c.label+'</div>').join("");
-  }else{legend.style.display="none";}
+    legend.innerHTML=[
+      {cat:"problem",label:"Problem",color:CAT_COLORS.problem},
+      {cat:"action",label:"Action",color:CAT_COLORS.action},
+      {cat:"reaction",label:"Reaction",color:CAT_COLORS.reaction}
+    ].map(function(c){return'<div class="leg-item"><div class="leg-dot" style="background:'+c.color+'"></div>'+c.label+'</div>';}).join("");
+  } else {legend.style.display="none";}
   renderInsight(words);
   document.getElementById("output").style.display="block";
   document.getElementById("output").scrollIntoView({behavior:"smooth",block:"start"});
 }
+
 function renderInsight(words){
-  const tags=words.slice(0,4).map(w=>'<span class="itag '+(w.cat||"neutral")+'">'+w.word+(w.count>1?" &times;"+w.count:"")+"</span>").join("");
-  document.getElementById("insight-card").innerHTML='<div class="insight-label">Largest words in your cloud</div><div class="insight-top">'+tags+'</div><div class="insight-prompt"><strong>Think about it:</strong> These terms showed up the most in your notes. Why do you think they were so important to the Russian Revolution? What do the largest words tell you about causes, decisions, or consequences?</div>';
+  var tags=words.slice(0,4).map(function(w){
+    return'<span class="itag '+(w.cat||"neutral")+'">'+w.word+(w.count>1?" &times;"+w.count:"")+"</span>";
+  }).join("");
+  document.getElementById("insight-card").innerHTML=
+    '<div class="insight-label">Largest words in your cloud</div>'+
+    '<div class="insight-top">'+tags+'</div>'+
+    '<div class="insight-prompt"><strong>Think about it:</strong> These terms showed up the most in your notes. Why do you think they were so important to the Russian Revolution? What do the largest words tell you about causes, decisions, or consequences?</div>';
 }
+
 function saveImage(){
-  const canvas=document.getElementById("wc");
-  const link=document.createElement("a");
+  var canvas=document.getElementById("wc");
+  var link=document.createElement("a");
   link.download="russian-revolution-wordcloud.png";
   link.href=canvas.toDataURL("image/png");
   link.click();
 }
+
 function clearAll(){
-  ["problem","action","reaction","free"].forEach(id=>{const el=document.getElementById("ta-"+id);if(el)el.value="";});
+  ["problem","action","reaction","free"].forEach(function(id){
+    var el=document.getElementById("ta-"+id);
+    if(el)el.value="";
+  });
   document.getElementById("output").style.display="none";
   document.getElementById("err-msg").textContent="";
 }
