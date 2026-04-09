@@ -93,17 +93,17 @@
       <div class="category-grid">
         <div class="cat-card">
           <div class="cat-header problem">Problems</div>
-          <textarea id="ta-problem" placeholder="One term per line, or use commas"></textarea>
+          <textarea id="ta-problem" placeholder="One term or phrase per line, or separate with commas"></textarea>
           <div class="cat-hint">Minimum 5 terms</div>
         </div>
         <div class="cat-card">
           <div class="cat-header action">Actions</div>
-          <textarea id="ta-action" placeholder="One term per line, or use commas"></textarea>
+          <textarea id="ta-action" placeholder="One term or phrase per line, or separate with commas"></textarea>
           <div class="cat-hint">Minimum 5 terms</div>
         </div>
         <div class="cat-card">
           <div class="cat-header reaction">Reactions</div>
-          <textarea id="ta-reaction" placeholder="One term per line, or use commas"></textarea>
+          <textarea id="ta-reaction" placeholder="One term or phrase per line, or separate with commas"></textarea>
           <div class="cat-hint">Minimum 5 terms</div>
         </div>
       </div>
@@ -111,7 +111,7 @@
     <div id="free-panel" style="display:none">
       <div class="section-divider"><span>Enter your terms</span></div>
       <div class="free-card">
-        <textarea id="ta-free" placeholder="Type or paste your terms — separate by commas, spaces, or new lines"></textarea>
+        <textarea id="ta-free" placeholder="Type or paste your terms and phrases — separate by commas or new lines"></textarea>
       </div>
     </div>
     <div class="error-msg" id="err-msg"></div>
@@ -150,11 +150,12 @@ function switchTab(mode){
 }
 
 function tokenize(str){
-  return str.toLowerCase()
-    .replace(/[^a-z0-9\s\-]/g," ")
-    .split(/[\s,]+/)
-    .map(function(w){return w.trim();})
-    .filter(function(w){return w.length>1&&!STOP.has(w);});
+  // Split on commas or newlines — each chunk is one term or phrase
+  return str.split(/[,\n\r]+/)
+    .map(function(chunk){
+      return chunk.toLowerCase().replace(/[^a-z0-9\s\-]/g," ").replace(/\s+/g," ").trim();
+    })
+    .filter(function(chunk){return chunk.length>1;});
 }
 
 function getTerms(){
