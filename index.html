@@ -79,52 +79,56 @@
 <div class="outer">
 <div class="page">
   <header>
-    <div class="eyebrow">Topics in Modern History</div>
-    <h1>Russian Revolution<br>Word Cloud Generator</h1>
-    <p>Enter your research terms below. Words you use more often will appear larger in the cloud.</p>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')" id="btn-en">EN</button>
+      <button class="lang-btn" onclick="setLang('es')" id="btn-es">ES</button>
+    </div>
+    <div class="eyebrow" data-en="Topics in Modern History" data-es="Temas de Historia Moderna">Topics in Modern History</div>
+    <h1 data-en="Russian Revolution<br>Word Cloud Generator" data-es="Revolución Rusa<br>Generador de Nube de Palabras">Russian Revolution<br>Word Cloud Generator</h1>
+    <p data-en="Enter your research terms below. Words you use more often will appear larger in the cloud." data-es="Ingresa tus términos de investigación abajo. Las palabras que uses con más frecuencia aparecerán más grandes en la nube.">Enter your research terms below. Words you use more often will appear larger in the cloud.</p>
   </header>
   <main>
     <div class="tab-bar">
-      <button class="tab-btn active" onclick="switchTab('structured')">By category</button>
-      <button class="tab-btn" onclick="switchTab('free')">Free text</button>
+      <button class="tab-btn active" onclick="switchTab('structured')" data-en="By category" data-es="Por categoría">By category</button>
+      <button class="tab-btn" onclick="switchTab('free')" data-en="Free text" data-es="Texto libre">Free text</button>
     </div>
     <div id="structured-panel">
-      <div class="section-divider"><span>Enter your terms</span></div>
+      <div class="section-divider"><span data-en="Enter your terms" data-es="Ingresa tus términos">Enter your terms</span></div>
       <div class="category-grid">
         <div class="cat-card">
-          <div class="cat-header problem">Problems</div>
-          <textarea id="ta-problem" placeholder="One term or phrase per line, or separate with commas"></textarea>
-          <div class="cat-hint">Minimum 5 terms</div>
+          <div class="cat-header problem" data-en="Problems" data-es="Problemas">Problems</div>
+          <textarea id="ta-problem" data-en="One term or phrase per line, or separate with commas" data-es="Un término o frase por línea, o separa con comas" placeholder="One term or phrase per line, or separate with commas"></textarea>
+          <div class="cat-hint" data-en="Minimum 5 terms" data-es="Mínimo 5 términos">Minimum 5 terms</div>
         </div>
         <div class="cat-card">
-          <div class="cat-header action">Actions</div>
-          <textarea id="ta-action" placeholder="One term or phrase per line, or separate with commas"></textarea>
-          <div class="cat-hint">Minimum 5 terms</div>
+          <div class="cat-header action" data-en="Actions" data-es="Acciones">Actions</div>
+          <textarea id="ta-action" data-en="One term or phrase per line, or separate with commas" data-es="Un término o frase por línea, o separa con comas" placeholder="One term or phrase per line, or separate with commas"></textarea>
+          <div class="cat-hint" data-en="Minimum 5 terms" data-es="Mínimo 5 términos">Minimum 5 terms</div>
         </div>
         <div class="cat-card">
-          <div class="cat-header reaction">Reactions</div>
-          <textarea id="ta-reaction" placeholder="One term or phrase per line, or separate with commas"></textarea>
-          <div class="cat-hint">Minimum 5 terms</div>
+          <div class="cat-header reaction" data-en="Reactions" data-es="Reacciones">Reactions</div>
+          <textarea id="ta-reaction" data-en="One term or phrase per line, or separate with commas" data-es="Un término o frase por línea, o separa con comas" placeholder="One term or phrase per line, or separate with commas"></textarea>
+          <div class="cat-hint" data-en="Minimum 5 terms" data-es="Mínimo 5 términos">Minimum 5 terms</div>
         </div>
       </div>
     </div>
     <div id="free-panel" style="display:none">
-      <div class="section-divider"><span>Enter your terms</span></div>
+      <div class="section-divider"><span data-en="Enter your terms" data-es="Ingresa tus términos">Enter your terms</span></div>
       <div class="free-card">
-        <textarea id="ta-free" placeholder="Type or paste your terms and phrases — separate by commas or new lines"></textarea>
+        <textarea id="ta-free" data-en="Type or paste your terms and phrases — separate by commas or new lines" data-es="Escribe o pega tus términos y frases — separa con comas o líneas nuevas" placeholder="Type or paste your terms and phrases — separate by commas or new lines"></textarea>
       </div>
     </div>
     <div class="error-msg" id="err-msg"></div>
     <div class="btn-row">
-      <button class="btn-generate" onclick="generate()">Generate word cloud</button>
-      <button class="btn-clear" onclick="clearAll()">Clear</button>
+      <button class="btn-generate" onclick="generate()" data-en="Generate word cloud" data-es="Generar nube de palabras">Generate word cloud</button>
+      <button class="btn-clear" onclick="clearAll()" data-en="Clear" data-es="Limpiar">Clear</button>
     </div>
     <div id="output" style="display:none">
-      <div class="section-divider" style="margin-bottom:.65rem"><span>Your word cloud</span></div>
+      <div class="section-divider" style="margin-bottom:.65rem"><span data-en="Your word cloud" data-es="Tu nube de palabras">Your word cloud</span></div>
       <div class="cloud-wrap" id="cloud-wrap">
         <div class="cloud-title-bar">
-          <span>Result</span>
-          <button class="btn-save" onclick="saveImage()">Save as image</button>
+          <span data-en="Result" data-es="Resultado">Result</span>
+          <button class="btn-save" onclick="saveImage()" data-en="Save as image" data-es="Guardar como imagen">Save as image</button>
         </div>
         <canvas id="wc" height="360"></canvas>
         <div class="legend" id="legend"></div>
@@ -132,7 +136,7 @@
       <div class="insight-card" id="insight-card"></div>
     </div>
   </main>
-  <footer>Russian Revolution Word Cloud Generator &mdash; Topics in Modern History</footer>
+  <footer data-en="Russian Revolution Word Cloud Generator — Topics in Modern History" data-es="Revolución Rusa: Generador de Nube de Palabras — Temas de Historia Moderna">Russian Revolution Word Cloud Generator — Topics in Modern History</footer>
 </div>
 </div>
 <script>
@@ -174,11 +178,17 @@ function getTerms(){
 }
 
 function validate(){
-  if(currentMode==="free") return tokenize(document.getElementById("ta-free").value).length>=5?null:"Please enter at least 5 terms.";
-  for(var i=0;i<["problem","action","reaction"].length;i++){
-    var cat=["problem","action","reaction"][i];
-    if(tokenize(document.getElementById("ta-"+cat).value).length<5)
-      return "Please enter at least 5 terms in the "+cat.charAt(0).toUpperCase()+cat.slice(1)+"s section.";
+  var isEs=currentLang==="es";
+  if(currentMode==="free") return tokenize(document.getElementById("ta-free").value).length>=5?null:
+    (isEs?"Por favor ingresa al menos 5 términos.":"Please enter at least 5 terms.");
+  var cats=["problem","action","reaction"];
+  var catNamesEn=["Problems","Actions","Reactions"];
+  var catNamesEs=["Problemas","Acciones","Reacciones"];
+  for(var i=0;i<cats.length;i++){
+    if(tokenize(document.getElementById("ta-"+cats[i]).value).length<5)
+      return isEs
+        ?"Por favor ingresa al menos 5 términos en la sección de "+catNamesEs[i]+"."
+        :"Please enter at least 5 terms in the "+catNamesEn[i]+" section.";
   }
   return null;
 }
@@ -245,10 +255,21 @@ function renderInsight(words){
   var tags=words.slice(0,4).map(function(w){
     return'<span class="itag '+(w.cat||"neutral")+'">'+w.word+(w.count>1?" &times;"+w.count:"")+"</span>";
   }).join("");
+  var isEs=currentLang==="es";
+  var catLabels=isEs
+    ?[{cat:"problem",label:"Problema",color:CAT_COLORS.problem},{cat:"action",label:"Acción",color:CAT_COLORS.action},{cat:"reaction",label:"Reacción",color:CAT_COLORS.reaction}]
+    :[{cat:"problem",label:"Problem",color:CAT_COLORS.problem},{cat:"action",label:"Action",color:CAT_COLORS.action},{cat:"reaction",label:"Reaction",color:CAT_COLORS.reaction}];
   document.getElementById("insight-card").innerHTML=
-    '<div class="insight-label">Largest words in your cloud</div>'+
+    '<div class="insight-label">'+(isEs?"Las palabras más grandes en tu nube":"Largest words in your cloud")+'</div>'+
     '<div class="insight-top">'+tags+'</div>'+
-    '<div class="insight-prompt"><strong>Think about it:</strong> These terms showed up the most in your notes. Why do you think they were so important to the Russian Revolution? What do the largest words tell you about causes, decisions, or consequences?</div>';
+    '<div class="insight-prompt">'+(isEs
+      ?"<strong>Reflexiona:</strong> Estos términos aparecieron más en tus notas. ¿Por qué crees que fueron tan importantes para la Revolución Rusa? ¿Qué te dicen las palabras más grandes sobre causas, decisiones o consecuencias?"
+      :"<strong>Think about it:</strong> These terms showed up the most in your notes. Why do you think they were so important to the Russian Revolution? What do the largest words tell you about causes, decisions, or consequences?")+'</div>';
+  if(currentMode==="structured"){
+    var legend=document.getElementById("legend");
+    legend.style.display="flex";
+    legend.innerHTML=catLabels.map(function(c){return'<div class="leg-item"><div class="leg-dot" style="background:'+c.color+'"></div>'+c.label+'</div>';}).join("");
+  }
 }
 
 function saveImage(){
@@ -267,6 +288,39 @@ function clearAll(){
   document.getElementById("output").style.display="none";
   document.getElementById("err-msg").textContent="";
 }
+
+var currentLang="en";
+function setLang(lang){
+  currentLang=lang;
+  // toggle active button
+  document.getElementById("btn-en").classList.toggle("active",lang==="en");
+  document.getElementById("btn-es").classList.toggle("active",lang==="es");
+  // update all elements with data-en / data-es
+  document.querySelectorAll("[data-en]").forEach(function(el){
+    var txt=el.getAttribute("data-"+lang);
+    if(!txt)return;
+    // handle innerHTML (for <br> in h1) vs textContent
+    if(txt.indexOf("<")>=0){el.innerHTML=txt;}
+    else if(el.tagName==="TEXTAREA"){el.placeholder=txt;}
+    else{el.textContent=txt;}
+  });
+  // update error message if showing
+  var errEl=document.getElementById("err-msg");
+  if(errEl.textContent) validate(); // re-run to get translated error
+  // re-render insight labels if cloud is showing
+  if(document.getElementById("output").style.display!=="none"){
+    renderInsightLabels();
+  }
+}
+function renderInsightLabels(){
+  var label=document.querySelector(".insight-label");
+  if(label) label.textContent=currentLang==="es"?"Las palabras más grandes en tu nube":"Largest words in your cloud";
+  var prompt=document.querySelector(".insight-prompt");
+  if(prompt) prompt.innerHTML=currentLang==="es"
+    ?"<strong>Reflexiona:</strong> Estos términos aparecieron más en tus notas. ¿Por qué crees que fueron tan importantes para la Revolución Rusa? ¿Qué te dicen las palabras más grandes sobre causas, decisiones o consecuencias?"
+    :"<strong>Think about it:</strong> These terms showed up the most in your notes. Why do you think they were so important to the Russian Revolution? What do the largest words tell you about causes, decisions, or consequences?";
+}
+
 </script>
 </body>
 </html>
